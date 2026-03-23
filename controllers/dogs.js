@@ -1,0 +1,89 @@
+const mongodb = require('../database/connect');
+const ObjectId = require('mongodb').ObjectId;
+
+const getAllDogs = async (req, res) => {
+    // #swagger.description = 'See all dog data'
+    const result = await mongodb.getDb().db().collections('dogs').find();
+    result.toArray().then((dogs, err) => {
+        if (err) {
+            res.status(400).json({ message: err });
+        }
+        res.setHeader('Content-Type', 'application/json');
+        res.status(200).json(dogs);
+    });
+};
+
+const getDogById = async (req, res) => {
+    // #swagger.description = 'Find dog by id'
+    if (!ObjectId.isValid(req.params.id)) {
+        res.status(400).json('Must be a valid id to find dog');
+    }
+    const dogId = req.params.id;
+    const result = await mongodb.getDb().db().collections('dogs').find({ _id: dogId });
+    result.toArray().then((dogs, err) => {
+        if (err) {
+            res.status(400).json({ message: err });
+        }
+        res.setHeader('Content-Type', 'application/json');
+        res.status(200).json(dogs[0]);
+    });
+};
+
+const addDog = async (req, res) => {
+    // #swagger.description = 'Add new dog'
+    if (!ObjectId.isValid(req.params.id)) {
+        res.status(400).json('Must be a valid id to update dog');
+    }
+    const dogId = req.params.id;
+    const update = {
+        ...(req.body.breed && { breed: req.body.breed }),
+        ...(req.body.gender && { gender: req.body.gender }),
+        ...(req.body.name && { name: req.body.name }),
+        ...(req.body.birthday && { birthday: req.body.birthday }),
+        ...(req.body.color && { color: req.body.color }),
+        ...(req.body.favoriteFood && { favoriteFood: req.body.favoriteFood }),
+        ...(req.body.favoriteToy && { favoriteToy: req.body.favoriteToy })
+    };
+    const result = await mongodb
+        .getDb()
+        .db()
+        .collections('dogs')
+        .insertOne({ _id: dogId }, { $set: update });
+    result.acknowledged
+        ? res.status(201).json('Update successful')
+        : res.status(500).json(result.error || 'An error occurred while updating dog.');
+};
+
+const updateDog = async (req, res) => {
+    // #swagger.description = 'Update dog by id'
+    const { breed, gender, name, birthday, color, favoriteFood, favoriteToy } = req.body;
+    const result = await mongodb
+        .getDb()
+        .db()
+        .collections('dogs')
+        .updateOne({ breed, gender, name, birthday, color, favoriteFood, favoriteToy });
+    result.modifiedCount
+        ? res.status(204).json(result.insertedId)
+        : res.status(500).json(result.error || 'An error occurred while adding dog.');
+};
+
+const deleteDog = async (req, res) => {
+    /* #swagger.description = 'Delete dog by id' */
+    if (!ObjectId.isValid(req.params.id)) {
+        res.status(400).json('Must use a valid dog id to delete contact.');
+    }
+    const dogId = new ObjectId(req.params.id);
+    const result = await mongodb.getDatabase().db().collection('dogs').deleteOne({ _id: dogId });
+    res.setHeader('Content-Type', 'application/json');
+    result.deletedCount !== 0
+        ? res.status(204).json('Dog deleted successfully.')
+        : res.status(500).json('No matching dog found.');
+};
+
+module.exports = {
+    getAllDogs,
+    getDogById,
+    addDog,
+    updateDog,
+    deleteDog
+};
