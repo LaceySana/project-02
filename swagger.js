@@ -5,8 +5,8 @@ const doc = {
         title: 'Pets API',
         description: 'Read, store, edit, or delete data about pets you know.'
     },
-    host: 'localhost:3000',
-    schemes: ['http']
+    host: 'project-02-opa5.onrender.com',
+    schemes: ['https']
 };
 
 const outputFile = './swagger.json';

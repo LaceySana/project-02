@@ -5,10 +5,10 @@
     "description": "Read, store, edit, or delete data about pets you know.",
     "version": "1.0.0"
   },
-  "host": "localhost:3000",
+  "host": "project-02-opa5.onrender.com",
   "basePath": "/",
   "schemes": [
-    "http"
+    "https"
   ],
   "paths": {
     "/dogs/": {
