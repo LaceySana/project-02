@@ -7,5 +7,23 @@
         "color": "cream",
         "favoriteFood": "peanut butter",
         "favoriteToy": "Dog Pillow Pet"
+    },
+    {
+        "breed": "Chihuahua",
+        "gender": "boy",
+        "name": "Rico",
+        "birthday": "2022-01-20",
+        "color": "brown and white",
+        "favoriteFood": "soft treats",
+        "favoriteToy": "fluffy squeaker"
+    },
+    {
+        "breed": "Lab",
+        "gender": "girl",
+        "name": "Gondola",
+        "birthday": "2022-10-08",
+        "color": "black",
+        "favoriteFood": "carrots",
+        "favoriteToy": "rubber ball"
     }
 ]

@@ -3,7 +3,7 @@ const ObjectId = require('mongodb').ObjectId;
 
 const getAllCats = async (req, res) => {
     // #swagger.description = 'See all cat data'
-    const result = await mongodb.getDb().db().collections('cats').find();
+    const result = await mongodb.getDb().db().collection('cats').find();
     result.toArray().then((cats, err) => {
         if (err) {
             res.status(400).json({ message: err });
@@ -18,8 +18,8 @@ const getCatById = async (req, res) => {
     if (!ObjectId.isValid(req.params.id)) {
         res.status(400).json('Must be a valid id to find cat');
     }
-    const catId = req.params.id;
-    const result = await mongodb.getDb().db().collections('cats').find({ _id: catId });
+    const catId = new ObjectId(req.params.id);
+    const result = await mongodb.getDb().db().collection('cats').find({ _id: catId });
     result.toArray().then((cats, err) => {
         if (err) {
             res.status(400).json({ message: err });
@@ -31,23 +31,45 @@ const getCatById = async (req, res) => {
 
 const addCat = async (req, res) => {
     // #swagger.description = 'Add new cat'
+    /* #swagger.parameters['body'] = {
+        in: 'body',
+        schema: {
+            $gender: 'boy',
+            $name: 'Garfield',
+            $birthday: '1978-06-19',
+            $color: 'orange',
+            favoriteFood: 'lasagna',
+            favoriteToy: 'Pooky'
+        }
+    } */
     const { gender, name, birthday, color, favoriteFood, favoriteToy } = req.body;
     const result = await mongodb
         .getDb()
         .db()
-        .collections('cats')
+        .collection('cats')
         .insertOne({ gender, name, birthday, color, favoriteFood, favoriteToy });
-    result.modifiedCount
-        ? res.status(204).json(result.insertedId)
+    result.acknowledged
+        ? res.status(201).json(result.insertedId)
         : res.status(500).json(result.error || 'An error occurred while adding cat.');
 };
 
 const updateCat = async (req, res) => {
     // #swagger.description = 'Update cat by id'
+    /* #swagger.parameters['body'] = {
+        in: 'body',
+        schema: {
+            gender: 'boy',
+            name: 'Garfield',
+            birthday: '1978-06-19',
+            color: 'orange',
+            favoriteFood: 'lasagna',
+            favoriteToy: 'Pooky'
+        }
+    } */
     if (!ObjectId.isValid(req.params.id)) {
         res.status(400).json('Must be a valid id to update cat');
     }
-    const catId = req.params.id;
+    const catId = new ObjectId(req.params.id);
     const update = {
         ...(req.body.gender && { gender: req.body.gender }),
         ...(req.body.name && { name: req.body.name }),
@@ -59,9 +81,9 @@ const updateCat = async (req, res) => {
     const result = await mongodb
         .getDb()
         .db()
-        .collections('cats')
+        .collection('cats')
         .updateOne({ _id: catId }, { $set: update });
-    result.acknowledged
+    result.modifiedCount
         ? res.status(201).json('Update successful')
         : res.status(500).json(result.error || 'An error occurred while updating cat.');
 };
@@ -72,7 +94,7 @@ const deleteCat = async (req, res) => {
         res.status(400).json('Must use a valid cat id to delete contact.');
     }
     const catId = new ObjectId(req.params.id);
-    const result = await mongodb.getDatabase().db().collection('cats').deleteOne({ _id: catId });
+    const result = await mongodb.getDb().db().collection('cats').deleteOne({ _id: catId });
     res.setHeader('Content-Type', 'application/json');
     result.deletedCount !== 0
         ? res.status(204).json('cat deleted successfully.')

@@ -3,7 +3,7 @@ const ObjectId = require('mongodb').ObjectId;
 
 const getAllDogs = async (req, res) => {
     // #swagger.description = 'See all dog data'
-    const result = await mongodb.getDb().db().collections('dogs').find();
+    const result = await mongodb.getDb().db().collection('dogs').find();
     result.toArray().then((dogs, err) => {
         if (err) {
             res.status(400).json({ message: err });
@@ -18,8 +18,8 @@ const getDogById = async (req, res) => {
     if (!ObjectId.isValid(req.params.id)) {
         res.status(400).json('Must be a valid id to find dog');
     }
-    const dogId = req.params.id;
-    const result = await mongodb.getDb().db().collections('dogs').find({ _id: dogId });
+    const dogId = new ObjectId(req.params.id);
+    const result = await mongodb.getDb().db().collection('dogs').find({ _id: dogId });
     result.toArray().then((dogs, err) => {
         if (err) {
             res.status(400).json({ message: err });
@@ -34,11 +34,11 @@ const addDog = async (req, res) => {
     /* #swagger.parameters['body'] = {
         in: 'body',
         schema: {
-            breed: 'Dalmatian',
-            gender: 'boy',
-            name: 'Spot',
-            birthday: '2026-01-01',
-            color: 'white and black',
+            $breed: 'Dalmatian',
+            $gender: 'boy',
+            $name: 'Spot',
+            $birthday: '2026-01-01',
+            $color: 'white and black',
             favoriteFood: 'peanut butter',
             favoriteToy: 'bone'
         }
@@ -47,10 +47,10 @@ const addDog = async (req, res) => {
     const result = await mongodb
         .getDb()
         .db()
-        .collections('dogs')
+        .collection('dogs')
         .insertOne({ breed, gender, name, birthday, color, favoriteFood, favoriteToy });
-    result.modifiedCount
-        ? res.status(204).json(result.insertedId)
+    result.acknowledged
+        ? res.status(201).json(result.insertedId)
         : res.status(500).json(result.error || 'An error occurred while adding dog.');
 };
 
@@ -71,7 +71,7 @@ const updateDog = async (req, res) => {
     if (!ObjectId.isValid(req.params.id)) {
         res.status(400).json('Must be a valid id to update dog');
     }
-    const dogId = req.params.id;
+    const dogId = new ObjectId(req.params.id);
     const update = {
         ...(req.body.breed && { breed: req.body.breed }),
         ...(req.body.gender && { gender: req.body.gender }),
@@ -84,9 +84,9 @@ const updateDog = async (req, res) => {
     const result = await mongodb
         .getDb()
         .db()
-        .collections('dogs')
+        .collection('dogs')
         .updateOne({ _id: dogId }, { $set: update });
-    result.acknowledged
+    result.modifiedCount
         ? res.status(201).json('Update successful')
         : res.status(500).json(result.error || 'An error occurred while updating dog.');
 };
@@ -97,7 +97,7 @@ const deleteDog = async (req, res) => {
         res.status(400).json('Must use a valid dog id to delete contact.');
     }
     const dogId = new ObjectId(req.params.id);
-    const result = await mongodb.getDatabase().db().collection('dogs').deleteOne({ _id: dogId });
+    const result = await mongodb.getDb().db().collection('dogs').deleteOne({ _id: dogId });
     res.setHeader('Content-Type', 'application/json');
     result.deletedCount !== 0
         ? res.status(204).json('Dog deleted successfully.')
